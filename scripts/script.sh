@@ -1,12 +1,12 @@
 #!/bin/bash
 
 echo "Ready to clean data? Type 1 to continue or 0 to exit"
-read answer
+read -r answer
 
-if [ $answer == 1 ]
+if [ "$answer" == "1" ]
 then
     echo "Cleaning data..."
-    python script.py
+    python3 script.py
     echo "Exiting..."
 else
     echo "Please come back when you are ready"
