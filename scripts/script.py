@@ -51,10 +51,9 @@ def schema_test(local_df, db_df):
 def main():
     with open('../logs/data_cleaning.log') as f:
         lines = f.readlines()
-    if len(lines) == 0:
-        version = "Version:1"
-    else:
-        version = "Version:" + str(int(lines[-1].split(':')[1][0]) + 1)
+    # Find the last version number written to the log (ignores error lines)
+    versions = [int(line.split(':')[1].split()[0]) for line in lines if line.startswith('Version:')]
+    version = "Version:" + str(versions[-1] + 1 if versions else 1)
 
     reviews = pd.read_csv('../data/raw/wine_rev.csv')
     # get the current processed data if it exists
@@ -69,9 +68,11 @@ def main():
     local_df = clean_reviews(reviews)
     # test the data
     null_test(local_df)
-    column_test(local_df, db_df)
-    dtype_test(local_df, db_df)
-    schema_test(local_df, db_df)
+    # compare with the previous run only if one exists
+    if not db_df.empty:
+        column_test(local_df, db_df)
+        dtype_test(local_df, db_df)
+        schema_test(local_df, db_df)
     # save the data
     con = sqlite3.connect('../data/processed/clean_reviews.db')
     local_df.to_sql('wine_reviews_clean', con, if_exists = 'replace', index = False)
